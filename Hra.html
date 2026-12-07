@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <title>Hra: Finanční rozhodování</title>
+    <style>
+        /* --- CSS STYLY (VZHLED) --- */
+        /* Základní nastavení celé stránky - písmo, barva pozadí, centrování textu */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #fff9c4; /* Světle žluté pozadí */
+            text-align: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        /* Hlavní bílý box, ve kterém se odehrává celá hra. Má stín a zaoblené rohy */
+        #herni-okno {
+            background: white;
+            max-width: 780px;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0 auto;
+            padding: 36px;
+            border: 4px solid #ffeb3b; /* Žlutý rámeček */
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1); /* Jemný stín pod boxem */
+        }
+
+        /* Styl nadpisů a odstavců */
+        h1 { color: #e65100; margin-bottom: 12px; font-size: 34px; }
+        h2 { color: #e65100; margin-top: 0; font-size: 26px; }
+        p { color: #555; font-size: 16px; line-height: 1.5; }
+
+        /* Kontejnery pro různé sekce (menu, informace atd.) - omezují šířku pro lepší čitelnost */
+        #hlavni-menu,
+        #menu-obtiznosti,
+        #informace-o-hre,
+        #sin-slavy,
+        #prehled-situaci {
+            max-width: 620px;
+            margin: 0 auto;
+        }
+
+        #hlavni-menu > p {
+            font-size: 18px;
+            margin-bottom: 24px;
+        }
+
+        #hlavni-menu .tlacitko {
+            padding: 22px;
+            font-size: 19px;
+            margin: 14px 0;
+        }
+
+        /* --- STYLY PRO MENU, INFORMACE A SÍŇ SLÁVY --- */
+        /* Speciální box pro informace o hře (vzhled gradientu a vnitřního stínu) */
+        .info-box {
+            background: linear-gradient(180deg, #fffef5 0%, #fff8dc 100%);
+            border: 2px solid #ffe082;
+            border-radius: 18px;
+            padding: 24px;
+            text-align: left;
+            margin: 22px 0;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 6px 16px rgba(230, 81, 0, 0.08);
+        }
+
+        /* Styl podnadpisů uvnitř info boxu */
+        .info-box h3 {
+            color: #d84315;
+            background-color: #fff3cd;
+            border-left: 4px solid #ff9800;
+            padding: 7px 12px;
+            border-radius: 8px;
+            margin-top: 18px;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .info-box h3:first-child {
+            margin-top: 0;
+        }
+
+        .info-box p {
+            margin: 8px 4px 12px 4px;
+            color: #444;
+        }
+
+        /* Styl pro odznak s tvým jménem */
+        .autor-odznak {
+            background: linear-gradient(90deg, #ffe0b2 0%, #ffcc80 100%);
+            color: #8d2b00;
+            border: 1.5px solid #ffb74d;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-weight: bold;
+            margin-top: 18px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(141, 43, 0, 0.08);
+        }
+
+        /* --- PŘEHLED SITUACÍ (BEZ CEN, RIZIK A DOPLATKŮ) --- */
+        /* Karta pro zobrazení jedné situace v přehledu */
+        .prehled-karta {
+            background: #fffef5;
+            border: 2px solid #ffe082;
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin-bottom: 14px;
+            text-align: left;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Styl pro označení čísla situace */
+        .prehled-cislo {
+            display: inline-block;
+            background-color: #fff3cd;
+            color: #e65100;
+            font-weight: bold;
+            font-size: 13px;
+            padding: 3px 9px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+        }
+
+        .prehled-otazka {
+            font-weight: bold;
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        /* Uspořádání textu volby v přehledu */
+        .prehled-volba {
+            font-size: 15px;
+            padding: 7px 10px;
+            border-radius: 8px;
+            margin-top: 6px;
+        }
+
+        /* Barva levné vs. drahé volby v přehledu */
+        .prehled-levne {
+            background-color: #fff3e0;
+            color: #8d4004;
+        }
+
+        .prehled-drahe {
+            background-color: #e8f5e9;
+            color: #1b5e20;
+        }
+
+        /* Styly pro kategorie v Síni slávy */
+        .sin-slavy-kategorie {
+            background: #f9f9f9;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 5px solid #ccc;
+            text-align: left;
+        }
+
+        /* Barevné rozlišení kategorií podle obtížnosti (zelená, oranžová, červená) */
+        .sin-slavy-kategorie.lehka { border-left-color: #4caf50; }
+        .sin-slavy-kategorie.stredni { border-left-color: #ff9800; }
+        .sin-slavy-kategorie.tezka { border-left-color: #d32f2f; }
+
+        .sin-slavy-kategorie h3 {
+            margin: 0 0 10px 0;
+            font-size: 17px;
+        }
+
+        /* Jeden řádek se skóre (medaile + peníze vlevo, datum vpravo) */
+        .skore-radek {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #eee; /* Čára oddělující řádky */
+            font-size: 15px;
+        }
+
+        .skore-radek:last-child { border-bottom: none; } /* Poslední řádek nemá pod sebou čáru */
+        .prazdne-skore { color: #999; font-style: italic; font-size: 14px; }
+
+        /* --- STYLY HRY --- */
+        /* Obal pro ukazatel peněz (nutné pro absolutní pozicování animovaných čísel) */
+        #stav-penez-kontejner {
+            position: relative; 
+            margin: 20px 0;
+        }
+
+        /* Samotný obdélník s aktuálním zůstatkem */
+        #stav-penez {
+            font-size: 45px;
+            font-weight: bold;
+            color: #0277bd; 
+            background-color: #e1f5fe;
+            padding: 15px;
+            border-radius: 10px;
+            display: inline-block;
+            min-width: 250px;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* CSS třída, která se přidává dynamicky z JS a zajišťuje vizuální let čísla vzhůru */
+        .animace-cisla {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%); /* Udržení středu elementu */
+            font-size: 28px;
+            font-weight: bold;
+            pointer-events: none; /* Aby šlo prokliknout skrz číslo */
+            animation: floatUpFade 1s ease-out forwards; /* Odkaz na definici animace níže */
+            text-shadow: 1px 1px 2px white; /* Bílý obrys pro lepší čitelnost */
+        }
+
+        /* Definice toho, co přesně dělá letící animace (postupně se zvětší, zprůhlední a posune nahoru) */
+        @keyframes floatUpFade {
+            0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -50px) scale(1.3); }
+        }
+
+        /* Třída pro otřesení boxu (když se odečtou peníze) */
+        .shake { animation: shakeAnim 0.3s; }
+
+        /* Definice samotného třesu - posun doleva, doprava a zpět */
+        @keyframes shakeAnim {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+
+        #otazka-text {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            min-height: 60px;
+            color: #333;
+            white-space: pre-line; /* Respektuje zalomení řádků v textu (
+) */
+        }
+
+        /* Karta vysvětlující výdaj navíc přímo ve hře (červený vzhled varování) */
+        #karta-komplikace {
+            background: #ffebee;
+            border: 3px solid #ef5350;
+            border-radius: 16px;
+            padding: 22px;
+            margin: 15px 0;
+            box-shadow: 0 6px 16px rgba(211, 47, 47, 0.15);
+            animation: shakeAnim 0.35s; /* Karta se po zobrazení také zatřese */
+        }
+
+        #karta-komplikace h3 {
+            color: #c62828;
+            margin: 0 0 10px 0;
+            font-size: 22px;
+        }
+
+        #text-komplikace {
+            color: #333;
+            font-size: 17px;
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        #castka-komplikace {
+            font-size: 20px;
+            font-weight: bold;
+            color: #c62828;
+            margin-bottom: 16px;
+        }
+
+        /* Hlavní styl pro všechna klikací tlačítka ve hře */
+        .tlacitko {
+            width: 100%;
+            padding: 18px;
+            margin: 10px 0;
+            cursor: pointer;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            color: white;
+            font-weight: bold;
+            transition: 0.2s; /* Plynulý přechod při najetí myší */
+            box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+        }
+
+        /* Různé barevné varianty tlačítek (a jejich chování při najetí myší :hover - ztmavnutí a posun dolů) */
+        .btn-risk { background-color: #ff9800; } 
+        .btn-risk:hover { background-color: #f57c00; transform: translateY(2px); }
+
+        .btn-jistota { background-color: #4caf50; } 
+        .btn-jistota:hover { background-color: #388e3c; transform: translateY(2px); }
+        
+        .btn-bonus { background-color: #0288d1; }
+        .btn-bonus:hover { background-color: #0277bd; transform: translateY(2px); }
+
+        .btn-prehled { background-color: #f57c00; }
+        .btn-prehled:hover { background-color: #ef6c00; transform: translateY(2px); }
+
+        .btn-cervena { background-color: #d32f2f; }
+        .btn-cervena:hover { background-color: #b71c1c; transform: translateY(2px); }
+
+        .btn-zpet { background-color: #78909c; margin-top: 15px; }
+        .btn-zpet:hover { background-color: #546e7a; transform: translateY(2px); }
+
+        .btn-odejit-hra {
+            background-color: #90a4ae;
+            padding: 12px 16px;
+            font-size: 14px;
+            margin-top: 18px;
+        }
+        .btn-odejit-hra:hover { background-color: #607d8b; transform: translateY(2px); }
+
+        /* Stylování kontejneru pro tlačítka na konci hry (Znovu, Výběr, Menu) */
+        .konec-tlacitka {
+            max-width: 500px;
+            margin: 20px auto 0 auto;
+        }
+
+        /* Styly pro "dynamickou účtenku" dole */
+        ul#seznam {
+            text-align: left;
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff;
+            border: 2px dashed #ccc; /* Vzhled odtrženého papíru/účtenky */
+            list-style: none; /* Odstranění odrážek (teček) */
+        }
+        
+        /* Jednotlivý záznam na účtence */
+        ul#seznam li { 
+            margin-bottom: 10px; 
+            border-bottom: 1px solid #eee; 
+            padding-bottom: 5px; 
+            font-size: 15px;
+            display: flex;               
+            justify-content: space-between; /* Název vlevo, cena vpravo */
+            align-items: center;
+        }
+        
+        /* Barvy pro text cen v účtence */
+        .cena-vpravo { font-weight: bold; color: #333; } /* Běžný výdaj */
+        .prodrazeno { color: #d32f2f; font-weight: bold; } /* Výdaj s doplatkem zčervená */
+        .prijem { color: #4caf50; font-weight: bold; } /* Příjem zezelená */
+    </style>
+</head>
+<body>
+
+    <!-- Hlavní obal celé aplikace -->
+    <div id="herni-okno">
+        <h1>🛍️ Finanční rozhodování</h1>
+
+        <!-- 1. OBRAZOVKA: HLAVNÍ MENU -->
+        <!-- Zobrazuje se jako první, ostatní obrazovky jsou zpočátku skryté -->
+        <div id="hlavni-menu">
+            <p>Vítej ve hře, kde každý nákup prověří tvou peněženku i zdravý rozum. Dokážeš vyjít s rozpočtem?</p>
+            
+            <!-- Každé tlačítko volá JS funkci, která překreslí obrazovku nebo zavolá logiku hry -->
+            <button class="tlacitko btn-jistota" onclick="zobrazSekci('menu-obtiznosti')">🎮 Spustit hru</button>
+            <button class="tlacitko btn-bonus" onclick="zobrazSinSlavy()">🏆 Síň slávy</button>
+            <button class="tlacitko btn-prehled" onclick="zobrazPrehledSituaci()">📚 Přehled situací</button>
+            <button class="tlacitko btn-risk" onclick="zobrazSekci('informace-o-hre')">ℹ️ Informace o hře</button>
+        </div>
+
+        <!-- 2. OBRAZOVKA: VÝBĚR OBTÍŽNOSTI -->
+        <!-- (style="display: none;" znamená, že na začátku je sekce neviditelná) -->
+        <div id="menu-obtiznosti" style="display: none;">
+            <h2>Vyber si obtížnost</h2>
+            <p>S jakým rozpočtem si troufneš čelit 10 náhodným životním situacím?</p>
+
+            <button class="tlacitko btn-jistota" onclick="spustitHru('lehka')">😊 Lehká (23 000 Kč, málo poruch, častější bonusy)</button>
+            <button class="tlacitko btn-risk" onclick="spustitHru('stredni')">😐 Střední (19 000 Kč, normální poruchy i bonusy)</button>
+            <button class="tlacitko btn-cervena" onclick="spustitHru('tezka')">🔥 Těžká (14 000 Kč, častější poruchy, málo bonusů)</button>
+            
+            <button class="tlacitko btn-zpet" onclick="zobrazSekci('hlavni-menu')">⬅️ Zpět do hlavního menu</button>
+        </div>
+
+        <!-- 3. OBRAZOVKA: INFORMACE O HŘE A PRAVIDLA -->
+        <div id="informace-o-hre" style="display: none;">
+            <h2>ℹ️ O hře a pravidla</h2>
+            
+            <div class="info-box">
+                <h3>🎯 O co ve hře jde?</h3>
+                <p><strong>Finanční rozhodování</strong> je vzdělávací a strategická hra zaměřená na finanční gramotnost. Dostaneš přidělený rozpočet a tvým úkolem je zvládnout 10 nečekaných životních situací, aniž bys skončil(a) v mínusu.</p>
+
+                <h3>🕹️ Jak se to hraje?</h3>
+                <p>V každém kole řešíš konkrétní problém (rozbitý mobil, prasklá voda, nákup bot) a vybíráš ze dvou možností:</p>
+                <p>🔸 <strong>Levná možnost (Risk):</strong> Ušetříš hned na začátku, ale hrozí riziko poruchy. Pokud se věc pokazí, zaplatíš drahou opravu nebo doplatek.<br>
+                🔹 <strong>Drahá možnost (Jistota):</strong> Vyšší počáteční investice, ale máš záruku a klid bez dalších výdajů.<br>
+                🎁 <strong>Náhodné události:</strong> Během hry tě může překvapit i nečekaný finanční bonus (např. dar od příbuzných nebo brigáda). Zde si zároveň ověříš, jak v Česku fungují daně z příjmů!</p>
+
+                <h3>💡 Tip pro hráče</h3>
+                <p>Ne vždy se vyplatí šetřit za každou cenu – někdy tě jedna „výhodná“ koupě může stát víc než kvalitní výrobek. Sleduj procento rizika a hlídej si zůstatek!</p>
+
+                <div class="autor-odznak">
+                    👩‍💻 Autorka hry: Simona Pešičková
+                </div>
+            </div>
+
+            <button class="tlacitko btn-zpet" onclick="zobrazSekci('hlavni-menu')">⬅️ Zpět do hlavního menu</button>
+        </div>
+
+        <!-- 4. OBRAZOVKA: SÍŇ SLÁVY -->
+        <div id="sin-slavy" style="display: none;">
+            <h2>🏆 Síň slávy (TOP 3)</h2>
+            <p>Nejlepší konečné zůstatky v jednotlivých obtížnostech:</p>
+
+            <!-- Zde JavaScript dynamicky vloží tabulky s výsledky -->
+            <div id="obsah-sine-slavy"></div>
+
+            <button class="tlacitko btn-zpet" onclick="zobrazSekci('hlavni-menu')">⬅️ Zpět do hlavního menu</button>
+        </div>
+
+        <!-- 5. OBRAZOVKA: PŘEHLED SITUACÍ -->
+        <div id="prehled-situaci" style="display: none;">
+            <h2>📚 Přehled situací</h2>
+            <p>Ukázka situací a možností, se kterými se ve hře můžeš setkat:</p>
+
+            <!-- Zde JavaScript vygeneruje přehled všech 30 situací (bez cen a rizik) -->
+            <div id="obsah-prehledu-situaci"></div>
+
+            <button class="tlacitko btn-zpet" onclick="zobrazSekci('hlavni-menu')">⬅️ Zpět do hlavního menu</button>
+        </div>
+
+        <!-- 6. OBRAZOVKA: SAMOTNÁ HRA -->
+        <div id="samotna-hra" style="display: none;">
+            
+            <!-- Herní panel se zůstatkem (číslo, které se mění) -->
+            <div id="stav-penez-kontejner">
+                <div id="stav-penez">0 Kč</div>
+            </div>
+
+            <div id="oblast-hry">
+                <!-- V tomto prvku se mění text situací 1-10 -->
+                <div id="otazka-text">Načítání...</div>
+                
+                <!-- Tlačítka pro herní volby. Volají funkci hrat(jeRisk), kde true=levná, false=drahá -->
+                <button class="tlacitko btn-risk" id="btn-levne" onclick="hrat(true)">Levná možnost</button>
+                <button class="tlacitko btn-jistota" id="btn-drahe" onclick="hrat(false)">Drahá možnost</button>
+                <button class="tlacitko btn-bonus" id="btn-bonus" style="display: none;" onclick="vybratBonus()">Vzít peníze</button>
+
+                <!-- Vyskakovací karta "Situace se vyvinula jinak" - ukazuje se jen, když padne porucha -->
+                <div id="karta-komplikace" style="display: none;">
+                    <h3>⚠️ Situace se vyvinula jinak!</h3>
+                    <!-- JS sem vloží příběh, proč to hráč musí doplácet -->
+                    <div id="text-komplikace"></div>
+                    <div id="castka-komplikace"></div>
+                    <button class="tlacitko btn-cervena" onclick="pokracovatPoKomplikaci()">Rozumím, pokračovat</button>
+                </div>
+            </div>
+
+            <!-- Místo pro dynamicky generovanou účtenku -->
+            <h3 style="text-align: left; margin-top: 30px; color: #555;">🛒 Tvoje účtenka:</h3>
+            <ul id="seznam"></ul>
+
+            <!-- Možnost hru předčasně vzdát -->
+            <button class="tlacitko btn-odejit-hra" id="btn-odejit-hra" onclick="odejitZeHry()">🏠 Ukončit hru a zpět do menu</button>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. ZÁKLADNÍ GLOBÁLNÍ PROMĚNNÉ PRO CHOD HRY
+        // ==========================================
+        let penize = 0;               // Zůstatek hráče
+        let cisloOtazky = 0;          // Ukazuje, v jakém je hráč kole (0 až 9)
+        let hraBezi = true;           // Flag zamezující klikání ve chvíli, kdy hra skončí
+        let pocetPoruch = 0;          // Kolikrát už se věc v dané hře rozbila
+        let limitPoruch = 0;          // Max. počet poruch pro danou hru (dle obtížnosti)
+        let aktivniScenare = [];      // 10 náhodných situací vylosovaných pro aktuální hru
+        let aktualniBonusCastka = 0;  // Udržuje sumu bonusu, kterou hráč získá v tomto kole
+        let aktualniObtiznost = 'lehka'; // Název rozehrané obtížnosti, kvůli zápisu do síně slávy
+        
+        // Dynamické pravděpodobnosti (tyto hodnoty se přepisují podle zvolené obtížnosti)
+        let sanceBonus = 0.15;
+        let multiplikatorPoruchy = 1;
+
+        // ==========================================
+        // 2. NAVIGAČNÍ FUNKCE (Změny obrazovek)
+        // ==========================================
+        
+        // Vypne všechny sekce na stránce a ukáže pouze tu, kterou jí předáš jako parametr 'idSekce'
+        function zobrazSekci(idSekce) {
+            const sekce = ['hlavni-menu', 'menu-obtiznosti', 'informace-o-hre', 'sin-slavy', 'prehled-situaci', 'samotna-hra'];
+            sekce.forEach(id => {
+                document.getElementById(id).style.display = (id === idSekce) ? 'block' : 'none';
+            });
+        }
+
+        // Ukončení hry a návrat do menu
+        function odejitZeHry() {
+            hraBezi = false;
+            zobrazSekci('hlavni-menu');
+        }
+
+        // ==========================================
+        // 3. FUNKCE PRO VÝPISY (PŘEHLED A SÍŇ SLÁVY)
+        // ==========================================
+
+        // Projde všechny situace v poli 'vsechnyScenare' a vygeneruje pro každou z nich malou kartičku HTML (bez cen)
+        function zobrazPrehledSituaci() {
+            const kontejner = document.getElementById("obsah-prehledu-situaci");
+            let html = "";
+
+            vsechnyScenare.forEach((data, index) => {
+                html += `
+                    <div class="prehled-karta">
+                        <div class="prehled-cislo">Situace ${index + 1}</div>
+                        <div class="prehled-otazka">${data[0]}</div>
+                        <div class="prehled-volba prehled-levne">
+                            <span>🔸 ${data[1]}</span>
+                        </div>
+                        <div class="prehled-volba prehled-drahe">
+                            <span>🔹 ${data[5]}</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            kontejner.innerHTML = html;
+            zobrazSekci('prehled-situaci');
+        }
+
+        // --- SPRÁVA SÍNĚ SLÁVY (Používá lokální úložiště 'localStorage' v prohlížeči) ---
+        
+        // Načte uložená data z prohlížeče. Pokud je prohlížeč nemá (hráč hraje poprvé), vrátí prázdnou strukturu.
+        function nactiSinSlavy() {
+            const ulozenaData = localStorage.getItem("financniHraSinSlavy");
+            if (ulozenaData) {
+                return JSON.parse(ulozenaData); // Převod textu z localStorage zpět na JavaScript objekt
+            }
+            return {
+                lehka: [],
+                stredni: [],
+                tezka: []
+            };
+        }
+
+        // Tato funkce je volána vždy na konci hry a případně výsledek přidá do TOP 3
+        function ulozVysledekDoSineSlavy(obtiznost, castka) {
+            if (castka <= 0) return false; // Bankrot (<= 0) se do síně slávy neukládá
+
+            let sinSlavy = nactiSinSlavy();
+            let dnes = new Date().toLocaleDateString('cs-CZ'); // Aktuální datum v české podobě
+            
+            // Vyhodnocení, zda má hráč první místo (nový rekord)
+            let jeNovyRekord = sinSlavy[obtiznost].length === 0 || castka > sinSlavy[obtiznost][0].skore;
+
+            // Zápis do pole, seřazení od nejvyšší po nejnižší a zachování jen prvních 3 (.slice(0, 3))
+            sinSlavy[obtiznost].push({ skore: castka, datum: dnes });
+            sinSlavy[obtiznost].sort((a, b) => b.skore - a.skore);
+            sinSlavy[obtiznost] = sinSlavy[obtiznost].slice(0, 3);
+
+            // Zápis zaktualizovaných dat zpět do prohlížeče
+            localStorage.setItem("financniHraSinSlavy", JSON.stringify(sinSlavy));
+            return jeNovyRekord;
+        }
+
+        // Generuje HTML kód, který se ukáže, když si hráč rozklikne Síň slávy v menu
+        function zobrazSinSlavy() {
+            let sinSlavy = nactiSinSlavy();
+            let kontejner = document.getElementById("obsah-sine-slavy");
+            
+            const kategorie = [
+                { klic: 'lehka', nazev: '😊 Lehká obtížnost', trida: 'lehka' },
+                { klic: 'stredni', nazev: '😐 Střední obtížnost', trida: 'stredni' },
+                { klic: 'tezka', nazev: '🔥 Těžká obtížnost', trida: 'tezka' }
+            ];
+
+            const medaile = ['🥇', '🥈', '🥉'];
+            let html = "";
+
+            kategorie.forEach(kat => {
+                html += `<div class="sin-slavy-kategorie ${kat.trida}">`;
+                html += `<h3>${kat.nazev}</h3>`;
+                
+                let zaznamy = sinSlavy[kat.klic];
+                if (zaznamy.length === 0) { // Nikdo tu obtížnost ještě nevyhrál
+                    html += `<div class="prazdne-skore">Zatím žádné dokončené hry.</div>`;
+                } else {
+                    zaznamy.forEach((zaznam, index) => {
+                        html += `
+                            <div class="skore-radek">
+                                <span>${medaile[index]} <strong>${zaznam.skore.toLocaleString('cs-CZ')} Kč</strong></span>
+                                <span style="color: #777; font-size: 13px;">${zaznam.datum}</span>
+                            </div>
+                        `;
+                    });
+                }
+                html += `</div>`;
+            });
+
+            kontejner.innerHTML = html;
+            zobrazSekci('sin-slavy');
+        }
+
+        // ==========================================
+        // 4. DATA PRO HRU (BONUSY A SCÉNÁŘE)
+        // ==========================================
+
+        /* Databáze bonusů (náhodných příjmů)
+           Zde je 11 situací (od daněných úroků a brigád přes slevy, vratky za daně, pojištění a dary)
+           [0] Zpráva, [1] Hrubá částka, [2] Je zdanitelný 15% (daň z příjmu)?, [3] Didaktické vysvětlení
+        */
+        const bonusZpravy = [
+            ["Babička ti poslala peníze k svátku.", 1000, false, "Dar od přímého příbuzného (rodiče, prarodiče) nepodléhá dani z příjmů."],
+            ["Dostal(a) jsi výplatu z brigády na DPP, ale nepodepsal(a) jsi prohlášení k dani.", 4500, true, "Bez růžového prohlášení se ti strhne 15% daň. Dobrá zpráva ale je, že u dohod o provedení práce (DPP) s výdělkem do 10 000 Kč měsíčně se z odměny nestrhává sociální ani zdravotní pojištění!"],
+            ["Banka ti na spořicím účtu přiznala roční úroky.", 500, true, "Výnosy z úroků na bankovních účtech se v ČR automaticky daní 15 %. Banka ti tuto daň strhne a připíše ti rovnou čistý zisk."],
+            ["Prodal(a) jsi své staré kolo na internetovém bazaru.", 2500, false, "Příležitostný prodej vlastních osobních (nefiremních) věcí je od daně osvobozen."],
+            ["Vyhrál(a) jsi menší částku ve stíracím losu.", 200, false, "Výhry z loterií a losů do celkové výše 50 000 Kč ročně se u nás nedaní."],
+            ["Dostal(a) jsi vrácený přeplatek z vyúčtování elektřiny.", 1200, false, "Vratka za přeplatek energií není nový příjem, ale vrácení tvých vlastních peněz, takže se nedaní."],
+            ["Začal(a) jsi pronajímat svou nevyužitou garáž.", 2500, true, "Příjmy z pravidelného pronájmu (bytu, garáže nebo pozemku) musíš na konci roku uvést do daňového přiznání a zdanit je 15 %."],
+            ["Pojišťovna ti poslala plnění za nahlášený úraz ze školního výletu.", 3000, false, "Plnění z úrazového, životního nebo majetkového pojištění (jako náhrada újmy) se standardně nedaní."],
+            ["Pomáhal(a) jsi o víkendu sousedovi štípat dřevo a dal ti odměnu.", 600, false, "Odměna za výpomoc se řadí mezi tzv. příležitostné příjmy, které se v ČR nedaní, pokud celkově nepřesáhnou 30 000 Kč za rok."],
+            ["Odstěhoval(a) jsi se ze sdíleného studentského pokoje a majitel ti vrátil kauci.", 6000, false, "Kauce (jistota) u pronájmu není výdaj, ale vázaná částka. Pokud pokoj předáš v pořádku, vrátí se ti celá. Protože jde o tvé peníze, nedaní se."],
+            ["Za tvé grafické návrhy a fotky ti přišel autorský honorář.", 2500, true, "Příjem z autorských honorářů do 10 000 Kč měsíčně se zdaní 15% srážkovou daní přímo u zdroje (vydavatele)."]
+        ];
+
+        /* Databáze 30 situací
+           [0] Otázka
+           [1] Levná volba
+           [2] Cena levné volby
+           [3] Pravděpodobnost výdaje navíc (%)
+           [4] Výše výdaje navíc
+           [5] Drahá volba (jistota)
+           [6] Cena drahé volby
+           [7] Příběh, který se ukáže při výdaji navíc
+        */
+        const vsechnyScenare = [
+            [
+                "Cestou do školy ti v zimě začaly promrzat boty a musíš se rozhodnout, co udělat, aby ti příště nebyla zima.",
+                "Koupit zateplené vložky do bot", 250, 50, 2200,
+                "Koupit nové zimní boty", 2200,
+                "Vložky nepomohly, nohy ti v botách dál mrzly a nakonec sis stejně musel(a) koupit nové zimní boty."
+            ],
+            [
+                "Rozbil se ti displej na telefonu, který denně používáš.",
+                "Levnější oprava v neověřeném servisu", 1800, 45, 4500,
+                "Originální výměna se zárukou", 5000,
+                "Levný displej přestal reagovat na dotyk a musel(a) jsi zaplatit novou výměnu v autorizovaném servisu."
+            ],
+            [
+                "Potřebuješ jezdit na kroužek MHD, ale dochází ti předplacené jízdné.",
+                "Kupovat jednotlivé jízdenky podle potřeby", 800, 40, 1000,
+                "Pořídit zvýhodněné časové předplatné", 1500,
+                "Jednou jsi si nestihl(a) koupit lístek včas před nástupem a revizor ti udělil pokutu."
+            ],
+            [
+                "Přestala ti fungovat nabíječka k notebooku, který potřebuješ do školy.",
+                "Koupit neznačkovou nabíječku z čínského e-shopu", 350, 50, 1200,
+                "Koupit originální nabíječku v české prodejně", 1200,
+                "Levná nabíječka se spálila a vrácení zboží do Číny by bylo dražší než nabíječka samotná. Musel(a) jsi obratem koupit novou."
+            ],
+            [
+                "Na kole se ti sjely brzdové špalíky a brzdy při brzdění pískají.",
+                "Koupit levné špalíky a vyměnit je doma", 200, 45, 2500,
+                "Nechat vyměnit a seřídit brzdy v cykloservisu", 1500,
+                "Špatně seřízená brzda odřela ráfek a kolo muselo na dražší opravu do servisu."
+            ],
+            [
+                "V pokoji ti přestala svítit lampička u stolu a večer špatně vidíš na učení.",
+                "Koupit nejlevnější stolní lampičku", 350, 45, 950,
+                "Koupit kvalitní stolní lampu v elektru se zárukou", 950,
+                "Lampička po týdnu vyhořela. Protože nemáš účtenku, nemůžeš ji reklamovat a kupuješ novou."
+            ],
+            [
+                "Při jízdě na koloběžce ti začalo drhnout přední kolo.",
+                "Dotáhnout šrouby doma a jezdit dál", 0, 50, 1950,
+                "Nechat kolo zkontrolovat a seřídit v servisu", 1500,
+                "V kole bylo zadřené ložisko, které se jízdou úplně zničilo a muselo se vyměnit celé."
+            ],
+            [
+                "Rozbila se ti sluchátka, která používáš na výuku a poslech hudby.",
+                "Obyčejná levná sluchátka od pokladny v supermarketu", 200, 55, 1100,
+                "Kvalitnější sluchátka ze specializovaného obchodu", 1100,
+                "U levných sluchátek přestalo hrát jedno sluchátko. Účtenku ze supermarketu jsi ale vyhodil(a), takže reklamace není možná. Poučil(a) jsi se a koupil(a) lepší sluchátka, která ti vydrží déle."
+            ],
+            [
+                "Jdeš s kamarády do aquaparku a vybíráš si vstupenku.",
+                "Základní vstupenka bez příplatků", 350, 50, 250,
+                "Vstupenka se skříňkou a ručníkem v ceně", 510,
+                "Na místě jsi zjistil(a), že bez skříňky nemáš kam bezpečně uložit mobil a oblečení, a musel(a) jsi ji připlatit zvlášť."
+            ],
+            [
+                "Jedeš na víkendový výlet vlakem a potřebuješ jízdenku.",
+                "Koupit lístek až těsně před odjezdem na nádraží", 490, 40, 50,
+                "Koupit lístek s rezervací místa předem", 520,
+                "Kvůli frontě u pokladny jsi musel(a) do vlaku nastoupit bez jízdenky, aby ti neujel, a koupit lístek až u průvodčího. Protože byla pokladna na nádraží otevřená, naúčtoval ti 50 Kč přirážku."
+            ],
+            [
+                "Jedeš na dovolenou do zahraničí a řešíš cestovní pojištění.",
+                "Jet jen na evropský průkaz pojištěnce", 0, 35, 4500,
+                "Sjednat cestovní pojištění s připojištěním", 450,
+                "Při úrazu na horách si zahraniční klinika účtovala spoluúčast a převoz, který běžný průkaz nepokryl."
+            ],
+            [
+                "Stěhuješ se do podnájmu a majitel čeká na podpis smlouvy i předávacího protokolu.",
+                "Podepsat smlouvu i předání bytu hned bez kontroly", 0, 45, 3500,
+                "Nechat zkontrolovat smlouvu a stav spotřebičů", 1500,
+                "Při podpisu sis nevšiml(a) špatného stavu některých spotřebičů. Podle zákona jsi pak jako nájemník musel(a) ze svého hradit drobné opravy a údržbu."
+            ],
+            [
+                "Při vyúčtování energií ti dodavatel nabízí nastavení měsíčních záloh.",
+                "Nastavit si co nejnižší zálohy", 1500, 55, 4200,
+                "Nastavit vyšší zálohy, kdyžtak mi to vrátí", 3800,
+                "Na konci roku přišlo roční vyúčtování a musel(a) jsi najednou uhradit vysoký nedoplatek."
+            ],
+            [
+                "Pračka při ždímání začala hlasitě bouchat a poskakovat po koupelně.",
+                "Nechat to být a prát dál na nižší otáčky", 0, 55, 3800,
+                "Zavolat opraváře na výměnu tlumičů", 2100,
+                "Uvolněný buben poškodil těsnění i čerpadlo a oprava se výrazně prodražila."
+            ],
+            [
+                "Letíš na prodloužený víkend nízkonákladovou leteckou společností.",
+                "Vzít si jen malý batoh v základní ceně letenky", 1800, 45, 1600,
+                "Přikoupit si předem větší příruční zavazadlo", 2400,
+                "Batoh se nevešel do měřicího rámu na letišti a musel(a) jsi zaplatit drahý poplatek přímo u brány."
+            ],
+            [
+                "Blíží se zima a u tvého auta je vzorek na starých pneumatikách už na hraně.",
+                "Dojezdit staré pneumatiky ještě jednu sezónu", 0, 45, 7000,
+                "Koupit novou sadu zimních pneumatik", 6400,
+                "Na namrzlé silnici auto nedobrzdilo a odnesl to promáčklý nárazník i výměna pneumatik."
+            ],
+            [
+                "Potřebuješ smontovat novou skříň a pověsit poličky v panelákovém bytě.",
+                "Koupit nejlevnější malý aku šroubovák", 450, 50, 1900,
+                "Koupit výkonnou příklepovou vrtačku", 2300,
+                "Levný šroubovák nebyl stavěný na tvrdý panel. Přetížil(a) jsi ho a spálil(a) motor, takže ti prodejce zamítl reklamaci."
+            ],
+            [
+                "Kupuješ starší ojeté auto z inzerátu na dojíždění do práce.",
+                "Prohlédnout si auto sám(sama) bez mechanika", 0, 50, 6500,
+                "Zaplatit před koupí kontrolu v autoservisu", 1200,
+                "Po měsíci se ukázalo, že auto má opotřebovanou spojku a únik oleje, což vyžadovalo drahou opravu."
+            ],
+            [
+                "Stěhuješ nábytek a krabice do nového bytu na druhém konci města.",
+                "Půjčit si jen malou dodávku na 3 hodiny a jet na vícekrát", 900, 45, 1400,
+                "Půjčit si větší dodávku na 3 hodiny nebo stěhovací pomoc", 2050,
+                "Kvůli dopravní zácpě jsi nestihl(a) dodávku vrátit včas a musel(a) jsi uhradit další den pronájmu i palivo."
+            ],
+            [
+                "Chceš si zlepšit cizí jazyk, abys lépe našel(našla) práci, a vybíráš online kurz.",
+                "Koupit levný neověřený kurz ze slevového portálu", 690, 50, 2100,
+                "Zaplatit si ověřený kurz s lektorem", 2630,
+                "Levný kurz obsahoval jen zastaralá videa bez zpětné vazby a musel(a) jsi stejně zaplatit kvalitní výuku."
+            ],
+            [
+                "Roztrhl se ti zip u batohu do školy a potřebuješ nový.",
+                "Koupit obyčejný tenký batoh ve slevě", 400, 60, 750,
+                "Pořídit kvalitní batoh s větší nosností", 1200,
+                "Pod tíhou učebnic se utrhlo ucho. Reklamaci ti zamítli s tím, že jsi batoh přetěžoval(a), a musel(a) jsi shánět další."
+            ],
+            [
+                "Potřebuješ zaparkovat v centru města na několik hodin kvůli schůzce a vyřizování.",
+                "Zaparkovat na okraji zóny a zkusit to risknout bez lístku", 0, 45, 1000,
+                "Zaplatit parkování v aplikaci nebo automatu na celou dobu", 240,
+                "Přišla městská policie, udělila pokutu za stání bez zaplaceného parkovného a celá návštěva se tím výrazně prodražila."
+            ],
+            [
+                "Pořídil(a) jsi si křečka a v chovatelských potřebách pro něj vybíráš krmení.",
+                "Nejlevnější směs ve velkém igelitovém pytli", 80, 55, 1200,
+                "Prémiové krmivo se všemi potřebnými vitamíny", 750,
+                "Z nekvalitní stravy začala křečkovi vypadávat srst a musel(a) jsi uhradit účet na veterině."
+            ],
+            [
+                "Na zimu potřebuješ novou bundu, protože stará je ti už malá.",
+                "Neznačková tenká bunda z výprodeje bez možnosti vrácení", 500, 50, 2200,
+                "Hřejivá zimní bunda z ověřeného sportovního obchodu", 2300,
+                "V bundě ti byla zima, promokla při prvním sněhu a stejně sis musel(a) jet koupit pořádnou."
+            ],
+            [
+                "Koupil(a) jsi si nový drahý mobil a chceš si na něj dát ochranné sklo.",
+                "Objednat sklíčko z asijského e-shopu a nalepit ho sám(sama)", 50, 45, 3500,
+                "Koupit sklo včetně odborného nalepení v prodejně", 450,
+                "Sklo nesedělo přesně na okrajích, podběhl pod něj vzduch a při pádu se rozbil přímo displej telefonu."
+            ],
+            [
+                "Potřebuješ jet po dálnici, ale nemáš platnou dálniční známku.",
+                "Risknout jízdu bez známky na kratší úsek", 0, 40, 2000,
+                "Koupit krátkodobou dálniční známku předem", 230,
+                "Při kontrole policie přišla pokuta za jízdu bez známky a celá cesta se tak nepříjemně prodražila."
+            ],
+            [
+                "Plánuješ malovat pokoj a vybíráš barvu v hobbymarketu.",
+                "Vzít ten nejlevnější kbelík barvy s nízkým krytím", 300, 50, 600,
+                "Koupit kvalitní hustou barvu, která kryje v jedné vrstvě", 800,
+                "Barva byla tak vodová, že jsi musel(a) stěny natírat čtyřikrát a dokupovat další kbelíky barvy."
+            ],
+            [
+                "Ztrácíš občas klíče a chceš si nechat přidělat náhradní kopii.",
+                "Přidělat klíč u stánku v podchodu s méně přesnou frézou", 120, 35, 1500,
+                "Zajít do certifikovaného zámečnictví", 250,
+                "Nepřesný klíč se zasekl v zámku domovních dveří a musel(a) jsi platit výjezd zámečníka pro otevření dveří."
+            ],
+            [
+                "Parkuješ své nové kolo přes den před školou a potřebuješ zámek.",
+                "Koupit obyčejný lankový zámek za pár korun", 150, 45, 6000,
+                "Investovat do ocelového U-zámku nebo silného řetězu", 800,
+                "Lankový zámek zloději snadno přecvakli a kolo ti ukradli. Doplatek je na nákup nového bazarového kola."
+            ],
+            [
+                "Kupuješ aplikaci na úpravu fotek do mobilu.",
+                "Stáhnout 'neoficiální' verzi z podezřelého fóra zdarma", 0, 45, 3000,
+                "Koupit oficiální licenci přes Google Play / App Store", 750,
+                "V aplikaci zdarma byl skrytý virus, který ti zablokoval telefon a musel(a) jsi platit technikovi za záchranu dat a odvirování."
+            ]
+        ];
+
+        // ==========================================
+        // 5. HLAVNÍ HERNÍ LOGIKA A ALGORITMUS HRY
+        // ==========================================
+
+        // Tuto funkci zavolá tlačítko v Menu pro výběr obtížnosti
+        function spustitHru(obtiznost) {
+            // Restartování všech proměnných pro novou hru
+            aktualniObtiznost = obtiznost;
+            cisloOtazky = 0;
+            pocetPoruch = 0;
+            hraBezi = true;
+            
+            // Vymazání účtenky a vizuální příprava UI
+            document.getElementById("seznam").innerHTML = "";
+            document.getElementById("oblast-hry").style.display = "block";
+            document.getElementById("karta-komplikace").style.display = "none";
+            document.getElementById("btn-odejit-hra").style.display = "block";
+            document.getElementById("stav-penez").style.color = "#0277bd";
+            document.getElementById("stav-penez").style.backgroundColor = "#e1f5fe";
+
+            // Zobrazení HTML okna se hrou (ostatní se schovají)
+            zobrazSekci('samotna-hra');
+
+            // Nastavení matematiky a dynamických parametrů podle zvolené obtížnosti
+            if (obtiznost === 'lehka') {
+                penize = 23000;
+                limitPoruch = 2;            // V této hře se můžou rozbít maximálně dvě věc 
+                sanceBonus = 0.25;          // 25% šance na obdržení bonusu po otázce
+                multiplikatorPoruchy = 0.5; // Riziko poruchy u každé situace je poloviční
+            } else if (obtiznost === 'stredni') {
+                penize = 19000;
+                limitPoruch = Math.floor(Math.random() * 3) + 2; // Rozbijí se 2, 3, nebo 4 věci (vygeneruje náhodně)
+                sanceBonus = 0.15;          // 15% šance na bonus
+                multiplikatorPoruchy = 1.0; // Standardní riziko poruchy jak je u situace napsané
+            } else if (obtiznost === 'tezka') {
+                penize = 14000;
+                limitPoruch = 5;            // Může se rozbít klidně 5 věcí 
+                sanceBonus = 0.05;          // Pouze 5% šance na bonus
+                multiplikatorPoruchy = 1.5; // Riziko poruchy je u všech úloh o 50 % vyšší
+            }
+
+            // Vezme všech 30 scénářů, náhodně je seřadí a vybere prvních 10 (odřízne je příkazem .slice(0, 10))
+            let zamichane = [...vsechnyScenare].sort(() => 0.5 - Math.random());
+            aktivniScenare = zamichane.slice(0, 10);
+
+            // Spustí vizuální vykreslení první (nulté) otázky
+            aktualizujGrafiku();
+        }
+
+        // Tuto funkci zavolá kód v okamžiku, kdy chceš na obrazovce nechat plynule odletět číslo (např. -250 Kč)
+        function spustitAnimaciPenez(castka, jePrijem = false) {
+            let kontejner = document.getElementById("stav-penez-kontejner");
+            let boxPenez = document.getElementById("stav-penez");
+
+            // Programově v prohlížeči vytvoří nový element, který doteď neexistoval (div)
+            let leticiText = document.createElement("div");
+            leticiText.className = "animace-cisla";
+            
+            // Nastaví mu barvu (zelená vs červená) a znaménko
+            if (jePrijem) {
+                leticiText.style.color = "#4caf50";
+                leticiText.innerText = "+" + castka + " Kč";
+            } else {
+                leticiText.style.color = "#d32f2f";
+                leticiText.innerText = "-" + castka + " Kč";
+            }
+            
+            // Fyzicky vloží číslo do stránky (čímž se spustí CSS animace floatUpFade)
+            kontejner.appendChild(leticiText);
+
+            // Aby se box s penězi zatřásl opakovaně (i pro druhý nákup), musí se třída odebrat a znovu přidat
+            boxPenez.classList.remove("shake");
+            void boxPenez.offsetWidth; // Tento "trik" vynutí, aby prohlížeč přepočítal rozvržení a hned animaci zopakoval
+            boxPenez.classList.add("shake");
+
+            // Odletěné číslo (div) po 1 sekundě nenávratně smažeme, aby se v paměti neštosovaly prázdné prvky
+            setTimeout(() => {
+                leticiText.remove();
+            }, 1000);
+        }
+
+        // Stará se o to, aby tlačítka a text v aplikaci vždy ukazovala data z aktuální otázky
+        function aktualizujGrafiku() {
+            if (!hraBezi) return; // Zamezení bugům po konci hry
+
+            // Kontrola, zda už nemá hráč dohráno (pole má 10 položek, indexy 0 až 9)
+            if (cisloOtazky >= aktivniScenare.length) {
+                konecHry("Výborně, přežil(a) jsi! Tvůj konečný zůstatek:");
+                return;
+            }
+
+            // Uloží do proměnné tu otázku z našeho vygenerovaného pole 10, na které se hráč právě nachází
+            let data = aktivniScenare[cisloOtazky];
+            
+            // Přepíše hlavní texty a částky
+            document.getElementById("stav-penez").innerText = penize + " Kč";
+            document.getElementById("otazka-text").style.display = "block";
+            document.getElementById("otazka-text").innerText = (cisloOtazky + 1) + "/10: " + data[0];
+            
+            // Zobrazí obě nákupní tlačítka a skryje červenou kartu (pro případ, že svítila z minulého kola)
+            document.getElementById("karta-komplikace").style.display = "none";
+            document.getElementById("btn-levne").style.display = "block";
+            document.getElementById("btn-drahe").style.display = "block";
+            document.getElementById("btn-bonus").style.display = "none";
+
+            // U rizika zobrazujeme upravenou pravděpodobnost na základě zvolené obtížnosti z menu
+            // Funkce Math.min() zaručuje, že pravděpodobnost nikdy nepřeleze nesmyslných 100 % (např. při těžké obtížnosti 70 % * 1.5 = 105)
+            let aktualniRiziko = Math.min(100, Math.round(data[3] * multiplikatorPoruchy));
+
+            // Přepsání textu (vlastnosti innerHTML) uvnitř tlačítek
+            document.getElementById("btn-levne").innerHTML = 
+                data[1] + " <b>(-" + data[2] + " Kč)</b><br>" + 
+                "<small>⚠️ Riziko: " + aktualniRiziko + "% (Možný výdaj navíc: " + data[4] + " Kč)</small>";
+            
+            document.getElementById("btn-drahe").innerHTML = 
+                data[5] + " <b>(-" + data[6] + " Kč)</b><br>" + 
+                "<small>✅ Jistota a záruka</small>";
+        }
+
+        // Tuto funkci zavolá jakékoliv kliknutí na nákupní tlačítko. 'jeRisk' je boolean (true = hráč chce levnou, false = chce drahou)
+        function hrat(jeRisk) {
+            if (!hraBezi) return;
+
+            let data = aktivniScenare[cisloOtazky]; // Načtení stejné situace
+            let cena = 0;                           // Kolik to bude celkem stát
+            let nazevProVypis = "";                 // Co napíšeme na účtenku 
+            let stylCeny = "cena-vpravo";           // Výchozí černý css styl ceny na účtence
+            let nastalaKomplikace = false;          // Informace o tom, zda musí skočit červená varovná karta
+
+            // Jestliže klikl na levné tlačítko
+            if (jeRisk) {
+                cena = data[2];
+                nazevProVypis = data[1];
+                
+                // Vygeneruje náhodné číslo 0 až 99. Pokud je vygenerované číslo menší než procentní šance u této položky, VĚC SE ROZBILA
+                let nahoda = Math.floor(Math.random() * 100);
+                
+                // Kontrola limitu (limitPoruch zajistí, že na lehké to nepraskne víc než 1x i kdyby měl hráč smůlu)
+                if (nahoda < (data[3] * multiplikatorPoruchy) && pocetPoruch < limitPoruch) {
+                    cena += data[4];                     // K základní ceně rovnou přičteme cenu za opravu (odečte se oboje naráz)
+                    nazevProVypis = "⚠️ " + data[1];       // Na účtence se označí varovným trojúhelníkem
+                    stylCeny += " prodrazeno";           // Cena na účtence zčervená
+                    pocetPoruch++;                       // V paměti se přičte porucha, aby mohl fungovat limit
+                    nastalaKomplikace = true;            // Musíme zobrazit červenou kartu
+                } 
+            } 
+            // Jestliže hráč klikl na drahé (jistotu)
+            else {
+                cena = data[6];
+                nazevProVypis = data[5];
+            }
+
+            // Odeslání výsledné ceny do animátoru, který ji vizuálně nechá uletět
+            spustitAnimaciPenez(cena, false);
+            
+            // Odkrojení peněz z herního účtu a přepsání velkého boxu
+            penize -= cena;
+            document.getElementById("stav-penez").innerText = penize + " Kč";
+
+            // Dynamické sestavení (HTML tag `li`) položky na dynamické účtence dole
+            let radek = document.createElement("li");
+            radek.innerHTML = "<span>" + nazevProVypis + "</span> <span class='" + stylCeny + "'>-" + cena + " Kč</span>";
+            let seznam = document.getElementById("seznam");
+            // Namísto na konec se položka vloží úplně nahoru nad ostatní (.firstChild), aby hráč vždy viděl ten nejnovější výdaj jako první
+            seznam.insertBefore(radek, seznam.firstChild);
+
+            // Rozvětvení logiky - buď ukazujeme varovnou kartu, nebo hráč rovnou míří do dalšího kola
+            if (nastalaKomplikace) {
+                zobrazKomplikaci(data[7], data[4]);
+            } else {
+                dokonciKolo();
+            }
+        }
+
+        // Zobrazení červené varovné karty "Situace se vyvinula jinak"
+        function zobrazKomplikaci(pribeh, vydajNavic) {
+            // Skryje se zadání otázky i stará tlačítka nákupu, aby to hráče nerušilo
+            document.getElementById("otazka-text").style.display = "none";
+            document.getElementById("btn-levne").style.display = "none";
+            document.getElementById("btn-drahe").style.display = "none";
+            document.getElementById("btn-bonus").style.display = "none";
+
+            // Naplní kartu z JS pole a zobrazí ji (display: block)
+            document.getElementById("text-komplikace").innerText = pribeh;
+            document.getElementById("castka-komplikace").innerText = "Výdaj navíc: -" + vydajNavic + " Kč";
+            document.getElementById("karta-komplikace").style.display = "block";
+        }
+
+        // Funkci volá uživatel, když klikne na kartě poruchy "Rozumím, pokračovat"
+        function pokracovatPoKomplikaci() {
+            document.getElementById("karta-komplikace").style.display = "none"; // Schová se
+            dokonciKolo(); // Zbytek logiky (další kolo) pokračuje normálně
+        }
+
+        // Posun na další krok a kontrola krachu
+        function dokonciKolo() {
+            if (penize <= 0) { // Hráč už nemá prostředky
+                document.getElementById("stav-penez").style.color = "#d32f2f"; 
+                document.getElementById("stav-penez").innerText = penize + " Kč"; 
+
+                let posledniSituace = aktivniScenare[cisloOtazky][0];
+                let detailBankrotu = `Skončil(a) jsi u situace ${cisloOtazky + 1}/10:<br><span style="font-size: 16px; color: #333;">„${posledniSituace}“</span>`;
+                
+                konecHry("BANKROT! Skončil(a) jsi v mínusu:", detailBankrotu); // Vynucený konec hry (hráč prohrál)
+            } else {
+                cisloOtazky++; // Posun ukazatele situací dopředu
+                
+                // Šance na bonus - musí tu být podmínka (cisloOtazky < 10), jinak by bonus mohl skočit na obrazovce úplného konce hry
+                if (cisloOtazky < aktivniScenare.length && Math.random() < sanceBonus) {
+                    setTimeout(() => { zobrazBonus(); }, 100); // 100 ms pauza pro vykreslení prohlížečem
+                } else {
+                    setTimeout(() => { aktualizujGrafiku(); }, 100); // Pokračuje standardně dalším nákupem
+                }
+            }
+        }
+
+        // Kdykoliv náhodná podmínka výše uspěje, zobrazí se toto místo situace k nákupu
+        function zobrazBonus() {
+            // Vybere jeden náhodný bonus z 11, které máš v databázi 'bonusZpravy'
+            let nahodnyBonus = bonusZpravy[Math.floor(Math.random() * bonusZpravy.length)];
+            
+            // Přiřazení proměnných z načteného pole
+            let hrubyPrijem = nahodnyBonus[1];
+            let jeZdanitelne = nahodnyBonus[2];
+            let vysvetleniDane = nahodnyBonus[3];
+            
+            // Logika srážkové daně. (hrubý_příjem * 0.15). Funkce Math.floor uřízne případná desetinná čísla, aby v aplikaci nebyly halíře
+            let dan = jeZdanitelne ? Math.floor(hrubyPrijem * 0.15) : 0;
+            aktualniBonusCastka = hrubyPrijem - dan;
+            
+            // Zobrazení bonusového tlačítka místo klasického nákupu
+            document.getElementById("otazka-text").style.display = "block";
+            document.getElementById("btn-levne").style.display = "none";
+            document.getElementById("btn-drahe").style.display = "none";
+            document.getElementById("karta-komplikace").style.display = "none";
+            document.getElementById("btn-bonus").style.display = "block";
+            
+            // Pokud je bonus zdanitelný (true), vypíše se detailní matematika srážky z hrubého do čistého. Jinak je text daněnutí prázdný
+            let infoSrazka = jeZdanitelne ? `\n\n(Hrubý příjem: ${hrubyPrijem} Kč | Daň 15 %: -${dan} Kč)` : "";
+            
+            document.getElementById("stav-penez").innerText = penize + " Kč";
+            document.getElementById("otazka-text").innerText = "🎁 Nečekaná událost!\n" + nahodnyBonus[0] + "\n\n💡 " + vysvetleniDane + infoSrazka;
+            document.getElementById("btn-bonus").innerText = "Do peněženky: +" + aktualniBonusCastka + " Kč";
+        }
+
+        // Funkce zavolaná hráčem kliknutím na bonusové tlačítko 'Vzít peníze'
+        function vybratBonus() {
+            spustitAnimaciPenez(aktualniBonusCastka, true); // Odeslání zeleného (+částka) čísla na obrazovku
+            penize += aktualniBonusCastka;                  // Přičtení čisté částky do hráčova rozpočtu
+            document.getElementById("stav-penez").innerText = penize + " Kč";
+            
+            // Zápis přijetí peněz do spodní účtenky jako zelený řádek (třída css 'prijem')
+            let radek = document.createElement("li");
+            radek.innerHTML = "<span>🎁 Nečekaný příjem</span> <span class='prijem'>+" + aktualniBonusCastka + " Kč</span>";
+            let seznam = document.getElementById("seznam");
+            seznam.insertBefore(radek, seznam.firstChild);
+            
+            // Po vybrání bonusu (400ms prodleva kvůli animacím) se vyvolá aktualizujGrafiku(), což zobrazí další nákup v pořadí
+            setTimeout(() => { aktualizujGrafiku(); }, 400);
+        }
+
+        // Tato funkce se ukáže, když hráč úspěšně splní všech 10 scénářů (nebo naopak po krachu jako prohra)
+        function konecHry(nadpis, podnadpis = "") {
+            hraBezi = false; // Vypnutí hlavního flagu blokuje další nákupy
+            document.getElementById("oblast-hry").style.display = "none"; // Schová se celý box s nákupními tlačítky
+            document.getElementById("btn-odejit-hra").style.display = "none"; // Schová se i tlačítko ukázání menu pod účtenkou
+            
+            // Nadepsání velkého boxu peněz finálním oznámením o tom, jak to dopadlo
+            let htmlVysledek = "<div style='font-size: 24px; color: #555; font-weight: normal; margin-bottom: 10px;'>" + nadpis + "</div>" + 
+                               penize + " Kč";
+
+            if (podnadpis) {
+                htmlVysledek += "<div style='font-size: 18px; color: #c62828; font-weight: normal; margin-top: 14px; padding: 12px; background: #ffebee; border-radius: 10px;'>" + podnadpis + "</div>";
+            }
+
+            // Pokud to hráč nedohrál do mínusu (peníze > 0)
+            if (penize > 0) {
+                // Pokusí se uložit výsledek do paměti prohlížeče. Funkce nám zároveň vrátí True (pokud je to nový rekord)
+                let novyRekord = ulozVysledekDoSineSlavy(aktualniObtiznost, penize);
+                
+                if (novyRekord) {
+                    htmlVysledek += "<br><br><span style='color: #4caf50; font-size: 20px; font-weight: bold;'>🎉 Gratulujeme, máš nový rekord v této obtížnosti!</span>";
+                }
+            }
+
+            // Přidání sady tří tlačítek na závěr přímo dovnitř barevného boxu místo původního nápisu X Kč
+            htmlVysledek += `
+                <div class="konec-tlacitka">
+                    <!-- Volá funkci spustitHru s parametrem aktuální hry, čímž ji od nuly restartuje bez chodby do menu -->
+                    <button class="tlacitko btn-jistota" onclick="spustitHru('${aktualniObtiznost}')">🔄 Hrát znovu</button>
+                    <!-- Jen skryje hru a odkryje sekci obtížností ('menu-obtiznosti') -->
+                    <button class="tlacitko btn-risk" onclick="zobrazSekci('menu-obtiznosti')">🎯 Výběr obtížností</button>
+                    <!-- Jen skryje hru a odkryje úvodní menu ('hlavni-menu') -->
+                    <button class="tlacitko btn-zpet" onclick="zobrazSekci('hlavni-menu')">🏠 Hlavní menu</button>
+                </div>
+            `;
+
+            // Fyzický zápis HTML do prohlížeče a obarvení boxu na bílo pro lepší kontrast
+            document.getElementById("stav-penez").innerHTML = htmlVysledek;
+            document.getElementById("stav-penez").style.backgroundColor = "white";
+        }
+    </script>
+</body>
+</html>
